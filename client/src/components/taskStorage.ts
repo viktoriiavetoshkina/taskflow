@@ -1,8 +1,20 @@
 import { TASK_PRIORITIES, type Task, type TaskStatus, type TaskPriority, TASK_STATUSES } from '../types/task';
 
+export type LoadStatus = 'missing' | 'loaded' | 'recovered' | 'invalid' | 'unavailable';
 
-export function saveTasks(tasks: Task[]): void {
-    localStorage.setItem("tasks", JSON.stringify(tasks));
+export type LoadTasksResult = {
+    tasks: Task[];
+    status: LoadStatus;
+}
+
+export function saveTasks(tasks: Task[]): boolean {
+    try {
+        localStorage.setItem("tasks", JSON.stringify(tasks));
+        return true;
+    } catch(err) {
+        console.error(err)
+        return false;
+    }
 }
 
 function isTask(data: unknown): data is Task {
@@ -23,23 +35,31 @@ function isTask(data: unknown): data is Task {
     );
 }
 
-export function loadTasks(): Task[] {
+export function loadTasks(): LoadTasksResult {
+    let saved: string | null;
     try {
-        const saved = localStorage.getItem("tasks");
-        if (saved !== null) {
-            const tasks: unknown = JSON.parse(saved);
-            if(Array.isArray(tasks)) {
-                return tasks.filter(task => isTask(task));
-            } else {
-                return [];
-            }
+        saved = localStorage.getItem("tasks");    
+    } catch(err) {
+        console.error(err);
+        return {tasks: [], status: 'unavailable'};
+    }
+    if(saved === null) {
+            return {tasks: [], status: 'missing'};
+        } 
+    let tasks: unknown;
+    try {
+        tasks = JSON.parse(saved); 
+    } catch(err) {
+        console.error(err);
+        return {tasks: [], status: 'invalid'};
+    }
+    if(Array.isArray(tasks)) {
+            const validTasks = tasks.filter(isTask);
+            if(tasks.length === validTasks.length) {
+                return {tasks: validTasks, status: 'loaded'};
+            } 
+                return {tasks: validTasks, status: 'recovered'};
         } else {
-            return [];
-        }
-    } catch(error) {
-        if(error instanceof Error) {
-            console.log(error.message);
-        }
-        return [];
+            return {tasks: [], status: 'invalid'};
     }
 }
