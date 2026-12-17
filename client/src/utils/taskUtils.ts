@@ -51,6 +51,10 @@ export function formatLocalDate(date: Date): string {
     return `${year}-${month}-${day}`;
 }
 
-export function filterTasks(tasks: Task[], statusFilter: TaskStatus | 'all', priorityFilter: TaskPriority | 'all'): Task[] {
-    return tasks.filter(task => (statusFilter === 'all' || task.status === statusFilter) && (priorityFilter === 'all' || task.priority === priorityFilter));
+export function filterTasks(tasks: Task[], statusFilter: TaskStatus | 'all', priorityFilter: TaskPriority | 'all', search: string): Task[] {
+    const normalizedSearch = search.trim().toLowerCase();
+    return tasks.filter(task => (statusFilter === 'all' || task.status === statusFilter) && 
+    (priorityFilter === 'all' || task.priority === priorityFilter) &&
+    (normalizedSearch === '' || task.title.toLowerCase().includes(normalizedSearch))
+    );
 }

@@ -15,6 +15,7 @@ export function TaskList({ tasks, onStatusChange, onDeleteTask, onEditTask }: Ta
     const [curDate] = useState(() => new Date());
     const [status, setStatus] = useState<TaskStatus | 'all'>('all');
     const [priority, setPriority] = useState<TaskPriority | 'all'>('all');
+    const [search, setSearch] = useState('');
 
     const now = curDate;
     const tomorrowDate = new Date(curDate);
@@ -23,7 +24,7 @@ export function TaskList({ tasks, onStatusChange, onDeleteTask, onEditTask }: Ta
     const today = formatLocalDate(now);
     const tomorrow = formatLocalDate(tomorrowDate);
 
-    const filteredTasks = filterTasks(tasks, status, priority)
+    const filteredTasks = filterTasks(tasks, status, priority, search)
 
     const groups = groupTasksByDueDate(filteredTasks, today, tomorrow);
 
@@ -68,6 +69,8 @@ export function TaskList({ tasks, onStatusChange, onDeleteTask, onEditTask }: Ta
                 <option key={priority} value={priority}>{priority}</option>
             ))}
         </select>
+        <label htmlFor='search'> Search: </label>
+        <input value={search} id='search' onChange={e => setSearch(e.target.value)} type='text' />
         </fieldset>
         {tasks.length === 0 ? <p>No tasks yet</p>
         : filteredTasks.length === 0 ? <p>No tasks match your filters</p>
